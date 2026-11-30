@@ -10,6 +10,10 @@
 #
 # First run ever (no state file yet): just records the current baseline and does not notify -
 # otherwise it would "discover" every pre-existing order/notification and spam one alert each.
+#
+# This repo is public, so its Actions run logs are public too - the Notify function only
+# ever logs the notification TITLE, never the body (buyer username / order amount / category),
+# since that only needs to reach the phone via ntfy, not sit in a public log.
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $stateDir  = Join-Path $PSScriptRoot 'state'
@@ -20,7 +24,7 @@ $ntfyTopic = "https://ntfy.sh/$env:NTFY_TOPIC"
 function Notify([string]$title, [string]$body) {
     try {
         Invoke-WebRequest -Uri $ntfyTopic -Method Post -Body $body -Headers @{ Title = $title } -UseBasicParsing | Out-Null
-        Write-Host "NOTIFIED: $title - $body"
+        Write-Host "NOTIFIED: $title"
     } catch { Write-Host "ntfy push FAILED: $($_.Exception.Message)" }
 }
 
